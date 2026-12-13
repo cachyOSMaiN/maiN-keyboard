@@ -9,6 +9,8 @@ import sys
 import os
 import json
 import socket
+import subprocess
+import re
 
 # Force XWayland mode for better focus handling
 os.environ['QT_QPA_PLATFORM'] = 'xcb'
@@ -20,7 +22,7 @@ from PyQt6.QtWidgets import (
     QVBoxLayout, QLabel, QPushButton,
     QSystemTrayIcon, QMenu
 )
-from PyQt6.QtCore import Qt
+from PyQt6.QtCore import Qt, QTimer
 from PyQt6.QtGui import QGuiApplication, QIcon, QAction, QActionGroup
 
 from keyboard import KeyboardWidget, AVAILABLE_LAYOUTS, LAYOUT_NAMES
@@ -229,7 +231,7 @@ class VirtualKeyboard(QWidget):
         # Load saved settings
         config = load_config()
         self._current_scale = config.get('scale', 1.0)
-        self._current_layout = config.get('layout', 'de')
+        self._current_layout = config.get('layout', 'us')
         self._current_opacity = config.get('opacity', 1.0)
 
         # Main layout
@@ -265,6 +267,12 @@ class VirtualKeyboard(QWidget):
         self.layout_actions = {}
         self.opacity_actions = {}
 
+        # Synchronize with KDE keyboard layouts
+        self.sync_timer = QTimer(self)
+        self.sync_timer.setInterval(500)
+        self.sync_timer.timeout.connect(self._sync_from_kde)
+        self.sync_timer.start()
+
     def _on_layout_changed(self, layout_name: str):
         """Handle layout change from keyboard widget."""
         self._current_layout = layout_name
@@ -274,16 +282,116 @@ class VirtualKeyboard(QWidget):
         for name, action in self.layout_actions.items():
             action.setChecked(name == layout_name)
 
+    # def cycle_layout(self):
+    #     """Cycle to the next layout."""
+    #     current_idx = AVAILABLE_LAYOUTS.index(self._current_layout)
+    #     next_idx = (current_idx + 1) % len(AVAILABLE_LAYOUTS)
+    #     new_layout = AVAILABLE_LAYOUTS[next_idx]
+    #     self.keyboard.set_layout(new_layout)
+
     def cycle_layout(self):
-        """Cycle to the next layout."""
+        """Cycle layouts and synchronize KDE."""
         current_idx = AVAILABLE_LAYOUTS.index(self._current_layout)
         next_idx = (current_idx + 1) % len(AVAILABLE_LAYOUTS)
         new_layout = AVAILABLE_LAYOUTS[next_idx]
-        self.keyboard.set_layout(new_layout)
+        self.set_layout(new_layout)
+
+    # def set_layout(self, name: str):
+    #     """Set a specific layout."""
+    #     self.keyboard.set_layout(name)
+
+    def _get_kde_layout_indexes(self):
+        """Discover US and Greek layout indexes from KDE."""
+        try:
+            result = subprocess.run(
+                [
+                    'qdbus6', '--literal',
+                    'org.kde.keyboard',
+                    '/Layouts',
+                    'org.kde.KeyboardLayouts.getLayoutsList'
+                ],
+                capture_output=True,
+                text=True,
+                timeout=2
+            )
+
+            if result.returncode != 0:
+                return {}
+
+            entries = re.findall(
+                r'\(sss\)\s*"([^"]*)",\s*"([^"]*)",\s*"([^"]*)"',
+                result.stdout
+            )
+
+            return {
+                layout_id: index
+                for index, (layout_id, variant, description)
+                in enumerate(entries)
+                if layout_id in ('us', 'gr')
+            }
+
+        except (OSError, subprocess.SubprocessError):
+            return {}
 
     def set_layout(self, name: str):
-        """Set a specific layout."""
+        """Set MaiN Keyboard and KDE layout."""
+        if name not in ('us', 'gr'):
+            return
+
+        indexes = self._get_kde_layout_indexes()
+
+        if name not in indexes:
+            print(f'KDE layout {name} was not found.')
+            return
+
         self.keyboard.set_layout(name)
+
+        subprocess.run(
+            [
+                'qdbus6',
+                'org.kde.keyboard',
+                '/Layouts',
+                'org.kde.KeyboardLayouts.setLayout',
+                str(indexes[name])
+            ],
+            check=False
+        )
+
+    def _sync_from_kde(self):
+        """Synchronize MaiN Keyboard with KDE's active layout."""
+        try:
+            indexes = self._get_kde_layout_indexes()
+
+            result = subprocess.run(
+                [
+                    'qdbus6',
+                    'org.kde.keyboard',
+                    '/Layouts',
+                    'org.kde.KeyboardLayouts.getLayout'
+                ],
+                capture_output=True,
+                text=True,
+                timeout=2
+            )
+
+            if result.returncode != 0:
+                return
+
+            active_index = int(result.stdout.strip())
+
+            active_layout = next(
+                (
+                    name for name, index in indexes.items()
+                    if index == active_index
+                ),
+                None
+            )
+
+            if active_layout and active_layout != self._current_layout:
+                self.keyboard.set_layout(active_layout)
+
+        except (ValueError, OSError, subprocess.SubprocessError):
+            pass
 
     def _position_at_bottom(self):
         """Position the keyboard at the bottom center of the screen."""

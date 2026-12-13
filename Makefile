@@ -13,6 +13,7 @@ install:
 	install -Dm644 layouts/de.py $(DESTDIR)$(PREFIX)/share/$(PKGNAME)/layouts/de.py
 	install -Dm644 layouts/uk.py $(DESTDIR)$(PREFIX)/share/$(PKGNAME)/layouts/uk.py
 	install -Dm644 layouts/us.py $(DESTDIR)$(PREFIX)/share/$(PKGNAME)/layouts/us.py
+	install -Dm644 layouts/gr.py $(DESTDIR)$(PREFIX)/share/$(PKGNAME)/layouts/gr.py
 
 	# Install launcher script
 	install -Dm755 /dev/stdin $(DESTDIR)$(PREFIX)/bin/$(PKGNAME) << 'EOF'

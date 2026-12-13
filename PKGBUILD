@@ -1,10 +1,10 @@
 # Maintainer: MaiN
 pkgname=main-keyboard-git
 pkgver=1.0.0
-pkgrel=2
-pkgdesc="On-screen keyboard for KDE/Wayland that actually works"
+pkgrel=3
+pkgdesc="KDE Wayland on-screen keyboard with Greek and US layouts"
 arch=('any')
-url="https://github.com/cachyOSMaiN/maiN-keyboard"
+url="https://github.com/0x024B6/maiN-keyboard"
 license=('MIT')
 depends=('python' 'python-pyqt6' 'python-evdev')
 makedepends=('git')
@@ -30,6 +30,7 @@ package() {
     install -Dm644 layouts/de.py "$pkgdir/usr/share/$pkgname/layouts/de.py"
     install -Dm644 layouts/uk.py "$pkgdir/usr/share/$pkgname/layouts/uk.py"
     install -Dm644 layouts/us.py "$pkgdir/usr/share/$pkgname/layouts/us.py"
+    install -Dm644 layouts/gr.py "$pkgdir/usr/share/$pkgname/layouts/gr.py"
 
     # Install launcher script
     install -Dm755 /dev/stdin "$pkgdir/usr/bin/main-keyboard" << EOF

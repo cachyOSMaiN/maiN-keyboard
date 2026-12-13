@@ -1,116 +1,57 @@
-# MaiN_Keyboard
+MaiN Keyboard – Greek Edition 🇬🇷
 
-An on-screen keyboard for KDE Plasma / Wayland that actually works.
+A virtual on-screen keyboard for Linux with Greek and US English layouts, featuring automatic keyboard language synchronization with KDE Plasma.
 
-## Why MaiN_Keyboard?
+Based on the original MaiN Keyboard project.
 
-Many on-screen keyboards have issues under Wayland:
-- Focus gets stolen from text fields
-- Keystrokes don't arrive
-- Complicated configuration required
+✨ Features
+🇬🇷 Greek QWERTY keyboard layout.
+🇺🇸 US English QWERTY keyboard layout.
+Automatic KDE Plasma keyboard layout synchronization.
+Bidirectional synchronization between the virtual keyboard and KDE.
+Dynamic detection of configured KDE keyboard layouts.
+Designed for KDE Plasma on Wayland.
+Adjustable keyboard size and opacity.
+System tray integration.
+🖥️ Compatibility
+Linux
+KDE Plasma
+Wayland (using XWayland for the keyboard window)
+Arch Linux / CachyOS
+🌍 Keyboard layouts
+Layout	Language
+US	English (United States)
+GR	Greek
 
-**MaiN_Keyboard solves these problems** through:
-- XWayland mode with special window flags
-- Kernel-level keyboard input via uinput
-- No focus stealing - text fields stay active
+The keyboard supports switching between Greek and English directly from its title bar.
 
-## Features
+🔄 KDE Integration
 
-- **Works under Wayland** - Uses uinput for reliable keyboard input
-- **No focus stealing** - Text fields remain active while typing
-- **Dark design** - Modern iOS-style buttons with 3D shadow effect
-- **Adjustable opacity** - Set transparency (50%-100%) via tray menu
-- **Multiple layouts** - German (DE), English UK, English US
-- **Layout switching** - Button in title bar or via tray menu
-- **Scalable** - Three sizes: S (100%), M (120%), B (160%)
-- **Monitor switching** - Move active window between monitors
-- **System Tray** - Minimizes to taskbar
-- **Saves settings** - Remembers size, layout, and opacity
-- **Movable** - Window can be freely positioned
+MaiN Keyboard synchronizes with KDE Plasma through its keyboard layout D-Bus interface.
 
-## Screenshot
+Both directions are supported:
 
-![MaiN_Keyboard](https://i.ibb.co/RTxm3ypq/Bildschirmfoto-20260127-034035.png)
+Changing the layout in MaiN Keyboard updates KDE.
+Changing the layout through KDE shortcuts updates MaiN Keyboard.
 
-## Installation
+This allows users to switch languages using either the virtual keyboard or their normal KDE keyboard shortcuts.
 
-### Arch Linux / CachyOS / Manjaro (AUR)
+📦 Installation
 
-```bash
-paru -S main-keyboard-git   # CachyOS
-yay -S main-keyboard-git    # Arch/Manjaro
-```
+Installation instructions for Arch Linux and CachyOS will be provided here.
 
-> [!IMPORTANT]
-> After installation, add your user to the `input` group and then log out and back in:
-> ```bash
-> sudo usermod -aG input $USER
-> ```
+🛠️ Development
 
-### Manual Installation
+Contributions, suggestions and bug reports are welcome!
 
-**Install dependencies:**
-```bash
-sudo pacman -S python-pyqt6 python-evdev
-```
+🙏 Credits
 
-**Clone repository:**
-```bash
-git clone https://github.com/cachyOSMaiN/maiN-keyboard.git
-cd main-keyboard
-```
+This project is based on the original MaiN Keyboard.
 
-**Install:**
-```bash
-sudo make install
-```
+Thanks to the original developer for creating the foundation of this project.
 
-**Or run directly:**
-```bash
-python3 main.py
-```
+Greek layout support and KDE synchronization improvements are maintained in this fork.
 
-### uinput Permission
+📜 License
 
-MaiN_Keyboard requires access to `/dev/uinput`. If needed:
-
-```bash
-# Set permission once
-sudo setfacl -m u:$USER:rw /dev/uinput
-
-# Or permanently via udev rule
-echo 'KERNEL=="uinput", MODE="0666"' | sudo tee /etc/udev/rules.d/99-uinput.rules
-sudo udevadm control --reload-rules
-sudo udevadm trigger
-```
-
-## Usage
-
-| Action | Description |
-|--------|-------------|
-| **Drag title bar** | Move window |
-| **DE / UK / US** | Switch keyboard layout |
-| **S / M / B** | Change size (Small/Medium/Big) |
-| **<- / ->** | Move active window to other monitor |
-| **✕** | Minimize to system tray |
-| **Tray icon left-click** | Show/hide keyboard |
-| **Tray icon right-click** | Menu with layout selection |
-
-## Technical Details
-
-- **GUI:** PyQt6
-- **Input:** python-evdev (uinput)
-- **Display:** XWayland (for focus handling)
-- **Config:** `~/.config/osk/settings.json`
-
-## License
-
-MIT License
-
-## Author
-
-MaiN
-
----
-
-**Keywords:** on-screen keyboard Linux, virtual keyboard KDE Plasma, Wayland on-screen keyboard, OSK Wayland, touchscreen keyboard Linux, software keyboard KDE, on-screen keyboard Python, uinput keyboard Linux, XWayland keyboard, on-screen keyboard Arch Linux, on-screen keyboard CachyOS, on-screen keyboard Manjaro, virtual keyboard Wayland focus, accessibility keyboard KDE
+See LICENSE for licensing information.

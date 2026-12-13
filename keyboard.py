@@ -11,12 +11,11 @@ from evdev import ecodes
 
 from input_emitter import InputEmitter
 
-AVAILABLE_LAYOUTS = ['de', 'uk', 'us']
+AVAILABLE_LAYOUTS = ['us', 'gr']
 
 LAYOUT_NAMES = {
-    'de': 'Deutsch (DE)',
-    'uk': 'English UK',
     'us': 'English US',
+    'gr': 'Ελληνικά (GR)',
 }
 
 
